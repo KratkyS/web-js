@@ -6,7 +6,6 @@ let previousInput = '';
 let operation = null;
 let shouldResetScreen = false;
 
-// Nové proměnné pro kontrolu odpovědi
 let expectedAnswer = null;
 let isCheckingAnswer = false;
 
@@ -25,13 +24,38 @@ function updateDisplay(customColor = '#ffffff') {
     }
 }
 
-// Pomocná funkce: pozná, jestli je na displeji textová zpráva místo čísla
+// Kontrola, zda je na displeji textová hláška místo čísla
 function isMessageOnScreen() {
     return [
         'Nelze dělit nulou',
         'Neplatný vstup',
         'Zadej výsledek:'
     ].includes(currentInput) || currentInput.startsWith('Správně') || currentInput.startsWith('Špatně');
+}
+
+// Pomocná funkce, která pouze spočítá výsledek dvou čísel
+function computeResult() {
+    const prev = parseFloat(previousInput);
+    const current = parseFloat(currentInput);
+    if (isNaN(prev) || isNaN(current)) return null;
+
+    let result;
+    switch (operation) {
+        case '+':
+            result = prev + current;
+            break;
+        case '-':
+            result = prev - current;
+            break;
+        case '*':
+            result = prev * current;
+            break;
+        case '/':
+            if (current === 0) return 'Nelze dělit nulou';
+            result = prev / current;
+            break;
+    }
+    return Math.round(result * 1e10) / 1e10;
 }
 
 // Zapsání číslice
@@ -59,14 +83,23 @@ function appendDecimal() {
     }
 }
 
-// Výběr operátoru (+, -, *, /)
+// Výběr operátoru (+, -, *, /) a řetězení výpočtů
 function chooseOperation(op) {
-    // Pokud uživatel zrovna hádá výsledek nebo je na displeji chyba, nedovolíme zadat operátor
     if (isCheckingAnswer || isMessageOnScreen()) return;
 
     if (operation !== null && !shouldResetScreen) {
-        calculate();
+        const intermediate = computeResult();
+        if (intermediate === 'Nelze dělit nulou') {
+            currentInput = intermediate;
+            operation = null;
+            shouldResetScreen = true;
+            updateDisplay();
+            return;
+        }
+        currentInput = String(intermediate);
+        updateDisplay();
     }
+
     previousInput = currentInput;
     operation = op;
     shouldResetScreen = true;
@@ -74,66 +107,46 @@ function chooseOperation(op) {
 
 // Výpočet a kontrola odpovědi (=)
 function calculate() {
-    // 1. VĚTEV: Uživatel už zadal svůj tip a mačká '=' podruhé pro kontrolu
+    // 1. VĚTEV: Vyhodnocení tipu po druhém stisku '='
     if (isCheckingAnswer) {
-        if (isMessageOnScreen()) return; // Ještě nenapsal žádné číslo
+        if (isMessageOnScreen()) return;
 
         const userGuess = parseFloat(currentInput);
 
         if (userGuess === expectedAnswer) {
             currentInput = 'Správně!';
-            updateDisplay('#4ade80'); // Zelená barva
+            updateDisplay('#4ade80');
         } else {
             const formattedExpected = String(expectedAnswer).replace('.', ',');
-            currentInput = `ŠPATNĚ výsledek je: ${formattedExpected}`;
-            updateDisplay('#f87171'); // Červená barva
+            currentInput = `Špatně (${formattedExpected})`;
+            updateDisplay('#f87171');
         }
 
-        // Reset kontrolního režimu pro další příklad
         isCheckingAnswer = false;
         expectedAnswer = null;
         shouldResetScreen = true;
         return;
     }
 
-    // 2. VĚTEV: První stisk '=' po zadání příkladu
+    // 2. VĚTEV: První stisk '=' (spustí hádací režim)
     if (operation === null || shouldResetScreen) return;
 
-    const prev = parseFloat(previousInput);
-    const current = parseFloat(currentInput);
-    let result;
-
-    switch (operation) {
-        case '+':
-            result = prev + current;
-            break;
-        case '-':
-            result = prev - current;
-            break;
-        case '*':
-            result = prev * current;
-            break;
-        case '/':
-            if (current === 0) {
-                currentInput = 'Nelze dělit nulou';
-                operation = null;
-                shouldResetScreen = true;
-                updateDisplay();
-                return;
-            }
-            result = prev / current;
-            break;
+    const result = computeResult();
+    if (result === 'Nelze dělit nulou') {
+        currentInput = result;
+        operation = null;
+        shouldResetScreen = true;
+        updateDisplay();
+        return;
     }
 
-    // Uložíme správný výsledek do paměti, ale nevypíšeme ho
-    expectedAnswer = Math.round(result * 1e10) / 1e10;
+    expectedAnswer = result;
     operation = null;
     isCheckingAnswer = true;
     shouldResetScreen = true;
 
-    // Vyzveme uživatele k zadání odpovědi
     currentInput = 'Zadej výsledek:';
-    updateDisplay('#4cc2ff'); // Modrá barva výzvy
+    updateDisplay('#4cc2ff');
 }
 
 // Okamžité funkce a mazání
@@ -232,3 +245,4 @@ buttons.forEach(button => {
         }
     });
 });
+
