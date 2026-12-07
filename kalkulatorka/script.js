@@ -107,24 +107,29 @@ function chooseOperation(op) {
 
 // Výpočet a kontrola odpovědi (=)
 function calculate() {
-    // 1. VĚTEV: Vyhodnocení tipu po druhém stisku '='
+    // 1. VĚTEV: Vyhodnocení tipu po stisku '=' v hádacím režimu
     if (isCheckingAnswer) {
-        if (isMessageOnScreen()) return;
+        if (isMessageOnScreen()) return; // Uživatel ještě nenapsal další číslo
 
         const userGuess = parseFloat(currentInput);
 
         if (userGuess === expectedAnswer) {
             currentInput = 'Správně!';
-            updateDisplay('#4ade80');
+            updateDisplay('#4ade80'); // Zelená barva
+            
+            // Ukončíme hádací režim až při trefě
+            isCheckingAnswer = false;
+            expectedAnswer = null;
+            shouldResetScreen = true;
+        } else if (userGuess < expectedAnswer) {
+            currentInput = 'Špatně, je to více. Hádej znovu!';
+            updateDisplay('#f87171'); // Červená barva
+            shouldResetScreen = true; // Další číslo rovnou přepíše tuhle hlášku
         } else {
-            const formattedExpected = String(expectedAnswer).replace('.', ',');
-            currentInput = `Špatně (${formattedExpected})`;
-            updateDisplay('#f87171');
+            currentInput = 'Špatně, je to méně. Hádej znovu!';
+            updateDisplay('#f87171'); // Červená barva
+            shouldResetScreen = true;
         }
-
-        isCheckingAnswer = false;
-        expectedAnswer = null;
-        shouldResetScreen = true;
         return;
     }
 
@@ -246,3 +251,16 @@ buttons.forEach(button => {
     });
 });
 
+// Ovládání z klávesnice
+document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+    if (e.key === ',' || e.key === '.') appendDecimal();
+    if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') chooseOperation(e.key);
+    if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        calculate();
+    }
+    if (e.key === 'Backspace') handleAction('backspace');
+    if (e.key === 'Escape') handleAction('clear-all');
+    if (e.key === 'Delete') handleAction('clear-entry');
+});
