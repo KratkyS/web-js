@@ -232,17 +232,3 @@ buttons.forEach(button => {
         }
     });
 });
-
-// Ovládání z klávesnice
-document.addEventListener('keydown', (e) => {
-    if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
-    if (e.key === ',' || e.key === '.') appendDecimal();
-    if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') chooseOperation(e.key);
-    if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
-        calculate();
-    }
-    if (e.key === 'Backspace') handleAction('backspace');
-    if (e.key === 'Escape') handleAction('clear-all');
-    if (e.key === 'Delete') handleAction('clear-entry');
-});
