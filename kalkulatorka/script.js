@@ -6,23 +6,37 @@ let previousInput = '';
 let operation = null;
 let shouldResetScreen = false;
 
-// Překreslení displeje a automatické zmenšení písma u dlouhých čísel
-function updateDisplay() {
+// Nové proměnné pro kontrolu odpovědi
+let expectedAnswer = null;
+let isCheckingAnswer = false;
+
+// Překreslení displeje a automatické zmenšení písma
+function updateDisplay(customColor = '#ffffff') {
     const formatted = currentInput.replace('.', ',');
     display.textContent = formatted;
+    display.style.color = customColor;
 
-    if (formatted.length > 13) {
-        display.style.fontSize = '26px';
+    if (formatted.length > 15) {
+        display.style.fontSize = '22px';
     } else if (formatted.length > 10) {
-        display.style.fontSize = '34px';
+        display.style.fontSize = '32px';
     } else {
         display.style.fontSize = '46px';
     }
 }
 
+// Pomocná funkce: pozná, jestli je na displeji textová zpráva místo čísla
+function isMessageOnScreen() {
+    return [
+        'Nelze dělit nulou',
+        'Neplatný vstup',
+        'Zadej výsledek:'
+    ].includes(currentInput) || currentInput.startsWith('Správně') || currentInput.startsWith('Špatně');
+}
+
 // Zapsání číslice
 function appendNumber(num) {
-    if (shouldResetScreen || currentInput === 'Nelze dělit nulou' || currentInput === 'Neplatný vstup') {
+    if (shouldResetScreen || isMessageOnScreen()) {
         currentInput = num;
         shouldResetScreen = false;
     } else {
@@ -33,7 +47,7 @@ function appendNumber(num) {
 
 // Přidání desetinné čárky
 function appendDecimal() {
-    if (shouldResetScreen || currentInput === 'Nelze dělit nulou' || currentInput === 'Neplatný vstup') {
+    if (shouldResetScreen || isMessageOnScreen()) {
         currentInput = '0.';
         shouldResetScreen = false;
         updateDisplay();
@@ -47,7 +61,8 @@ function appendDecimal() {
 
 // Výběr operátoru (+, -, *, /)
 function chooseOperation(op) {
-    if (currentInput === 'Nelze dělit nulou' || currentInput === 'Neplatný vstup') return;
+    // Pokud uživatel zrovna hádá výsledek nebo je na displeji chyba, nedovolíme zadat operátor
+    if (isCheckingAnswer || isMessageOnScreen()) return;
 
     if (operation !== null && !shouldResetScreen) {
         calculate();
@@ -57,8 +72,31 @@ function chooseOperation(op) {
     shouldResetScreen = true;
 }
 
-// Výpočet výsledku (=)
+// Výpočet a kontrola odpovědi (=)
 function calculate() {
+    // 1. VĚTEV: Uživatel už zadal svůj tip a mačká '=' podruhé pro kontrolu
+    if (isCheckingAnswer) {
+        if (isMessageOnScreen()) return; // Ještě nenapsal žádné číslo
+
+        const userGuess = parseFloat(currentInput);
+
+        if (userGuess === expectedAnswer) {
+            currentInput = 'Správně!';
+            updateDisplay('#4ade80'); // Zelená barva
+        } else {
+            const formattedExpected = String(expectedAnswer).replace('.', ',');
+            currentInput = `ŠPATNĚ výsledek je: ${formattedExpected}`;
+            updateDisplay('#f87171'); // Červená barva
+        }
+
+        // Reset kontrolního režimu pro další příklad
+        isCheckingAnswer = false;
+        expectedAnswer = null;
+        shouldResetScreen = true;
+        return;
+    }
+
+    // 2. VĚTEV: První stisk '=' po zadání příkladu
     if (operation === null || shouldResetScreen) return;
 
     const prev = parseFloat(previousInput);
@@ -87,11 +125,15 @@ function calculate() {
             break;
     }
 
-    // Zaokrouhlení proti chybám plovoucí řádové čárky v JS (např. 0.1 + 0.2)
-    currentInput = String(Math.round(result * 1e10) / 1e10);
+    // Uložíme správný výsledek do paměti, ale nevypíšeme ho
+    expectedAnswer = Math.round(result * 1e10) / 1e10;
     operation = null;
+    isCheckingAnswer = true;
     shouldResetScreen = true;
-    updateDisplay();
+
+    // Vyzveme uživatele k zadání odpovědi
+    currentInput = 'Zadej výsledek:';
+    updateDisplay('#4cc2ff'); // Modrá barva výzvy
 }
 
 // Okamžité funkce a mazání
@@ -104,6 +146,8 @@ function handleAction(action) {
             previousInput = '';
             operation = null;
             shouldResetScreen = false;
+            expectedAnswer = null;
+            isCheckingAnswer = false;
             break;
 
         case 'clear-entry': // CE
@@ -112,7 +156,7 @@ function handleAction(action) {
             break;
 
         case 'backspace':
-            if (shouldResetScreen || currentInput === 'Nelze dělit nulou' || currentInput === 'Neplatný vstup') {
+            if (shouldResetScreen || isMessageOnScreen()) {
                 currentInput = '0';
                 shouldResetScreen = false;
             } else {
@@ -158,7 +202,7 @@ function handleAction(action) {
             shouldResetScreen = true;
             break;
 
-        case 'percent': // % (funguje stejně jako ve Windows kalkulačce)
+        case 'percent': // %
             if (isNaN(current)) return;
             if (previousInput !== '' && operation !== null) {
                 const prev = parseFloat(previousInput);
@@ -189,7 +233,7 @@ buttons.forEach(button => {
     });
 });
 
-// Bonus: ovládání z klávesnice
+// Ovládání z klávesnice
 document.addEventListener('keydown', (e) => {
     if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
     if (e.key === ',' || e.key === '.') appendDecimal();
