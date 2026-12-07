@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulačka</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="calculator">
+
+        <!-- Displej -->
+        <div class="display">0</div>
+
+        <!-- Mřížka tlačítek (4 sloupce x 6 řádků) -->
+        <div class="buttons">
+            <!-- 1. řádek -->
+            <button class="btn func">%</button>
+            <button class="btn func">CE</button>
+            <button class="btn func">C</button>
+            <button class="btn func" aria-label="Smazat">
+                <svg width="20" height="14" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.3">
+                    <path d="M7.5 1H20C20.5523 1 21 1.44772 21 2V14C21 14.5523 20.5523 15 20 15H7.5L1.5 8L7.5 1Z" stroke-linejoin="round"/>
+                    <path d="M11 5.5L16 10.5M16 5.5L11 10.5" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <!-- 2. řádek -->
+            <button class="btn func math"><span>¹</span>/<em>x</em></button>
+            <button class="btn func math"><em>x</em><sup>2</sup></button>
+            <button class="btn func math"><sup>2</sup>√<em>x</em></button>
+            <button class="btn func symbol">÷</button>
+
+            <!-- 3. řádek -->
+            <button class="btn num">7</button>
+            <button class="btn num">8</button>
+            <button class="btn num">9</button>
+            <button class="btn func symbol">×</button>
+
+            <!-- 4. řádek -->
+            <button class="btn num">4</button>
+            <button class="btn num">5</button>
+            <button class="btn num">6</button>
+            <button class="btn func symbol">−</button>
+
+            <!-- 5. řádek -->
+            <button class="btn num">1</button>
+            <button class="btn num">2</button>
+            <button class="btn num">3</button>
+            <button class="btn func symbol">+</button>
+
+            <!-- 6. řádek -->
+            <button class="btn num">⁺/₋</button>
+            <button class="btn num">0</button>
+            <button class="btn num">,</button>
+            <button class="btn equals">=</button>
+        </div>
+    </div>
+
+</body>
+</html>

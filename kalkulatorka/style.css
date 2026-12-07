@@ -1,0 +1,135 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    user-select: none;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #111416;
+}
+
+/* Hlavní okno kalkulačky */
+.calculator {
+    width: 324px;
+    background-color: #1c2224;
+    border: 1px solid #2e3538;
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Horní lišta s ikonami */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+}
+
+
+/* Displej */
+.display {
+    color: #ffffff;
+    font-size: 46px;
+    font-weight: 600;
+    text-align: right;
+    padding: 18px 10px 14px 10px;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Mřížka tlačítek */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+}
+
+/* Základní styl všech tlačítek */
+.btn {
+    height: 52px;
+    border: none;
+    border-radius: 5px;
+    color: #ffffff;
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.08s ease;
+}
+
+/* Tlačítka čísel (světlejší šedá) */
+.btn.num {
+    background-color: #363c3e;
+    font-size: 19px;
+}
+
+.btn.num:hover {
+    background-color: #2f3537;
+}
+
+.btn.num:active {
+    background-color: #282d2f;
+}
+
+/* Funkční tlačítka a operátory (tmavší šedá) */
+.btn.func {
+    background-color: #2b3133;
+    font-size: 15px;
+}
+
+.btn.func:hover {
+    background-color: #363c3e;
+}
+
+.btn.func:active {
+    background-color: #24292b;
+}
+
+/* Zvětšení symbolů ÷, ×, −, + */
+.btn.symbol {
+    font-size: 21px;
+    font-weight: 300;
+}
+
+/* Matematické výrazy (1/x, x², ²√x) */
+.btn.math {
+    font-size: 15px;
+}
+
+.btn.math em {
+    font-style: italic;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 17px;
+}
+
+.btn.math sup {
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+/* Modré tlačítko rovná se */
+.btn.equals {
+    background-color: #4cc2ff;
+    color: #000000;
+    font-size: 22px;
+    font-weight: 400;
+}
+
+.btn.equals:hover {
+    background-color: #42b2ec;
+}
+
+.btn.equals:active {
+    background-color: #38a1d8;
+}
