@@ -114,7 +114,7 @@ function calculate() {
         const userGuess = parseFloat(currentInput);
 
         if (userGuess === expectedAnswer) {
-            currentInput = 'Správně!';
+            currentInput = 'Správně! výsledek je ' + expectedAnswer;
             updateDisplay('#4ade80'); // Zelená barva
             
             // Ukončíme hádací režim až při trefě
