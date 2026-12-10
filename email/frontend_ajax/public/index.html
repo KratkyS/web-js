@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odběr e-mailů</title>
+</head>
+<body>
+    <h1>Přihlášení k odběru</h1>
+    <form id="subscription-form">
+        <label for="mail">E-mailová adresa</label>
+        <input id="mail" name="email" type="email" placeholder="Zadejte e-mail..." required>
+        <button type="submit" value="subscribe">Přihlásit k odběru</button>
+        <button type="submit" value="unsubscribe">Odhlásit odběr</button>
+    </form>
+
+    <p id="confirmation" role="status" aria-live="polite"></p>
+    <div id="vysledky"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

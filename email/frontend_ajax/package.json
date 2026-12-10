@@ -1,0 +1,20 @@
+{
+  "name": "ajax",
+  "version": "1.0.0",
+  "description": "",
+  "license": "MIT",
+  "author": "Jakub Šenkýř",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "simple-json-db": "^2.0.0"
+  }
+}
